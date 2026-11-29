@@ -3,13 +3,13 @@
 
 #  This is problem 19 in the COPS (Version 3) collection of
 #   E. Dolan and J. More
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 include(joinpath(@__DIR__, "..", "..", "data", "tetra.jl"))
 
 @inline function _tetra_model_exa(x0, TETS::Vector{Int64}, Const::Vector{Int64}; T = Float64, backend = nothing, kwargs...)
-    τ = 0.0
+    τ = T(COPSBenchmark.tetra_tol(x0, TETS))
     n = length(x0)
     N = round(Int, n / 3)
     E = round(Int, length(TETS) / 4)

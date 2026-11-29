@@ -49,10 +49,12 @@
 
     ExaModels.@add_obj(core, z[1])
 
+    # Energy cap on the interior breakpoints only (AMPL: b1 in 1..BREAK, which is
+    # 2:BREAK+1 here); row b1 of c1 holds breakpoint b1+1.
     ExaModels.@add_con(
         core,
         c1,
-        - z[1] for b1 in 1:dom.BREAK + 2;
+        - z[1] for b1 in 1:dom.BREAK;
         lcon = -Inf,
         ucon = 0.0,
     )
@@ -60,7 +62,7 @@
     ExaModels.@add_con!(
         core,
         c1,
-        b1 => integral[b1, e1] for b1 in 1:dom.BREAK +2, e1 in 1:dom.ELEM
+        b1 => integral[b1 + 1, e1] for b1 in 1:dom.BREAK, e1 in 1:dom.ELEM
     )
 
     ExaModels.@add_con(

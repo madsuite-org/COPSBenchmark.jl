@@ -5,12 +5,14 @@
 # COPS 3.1 - March 2004
 
 function COPSBenchmark.elec_model(::JuMPBackend, np)
-    Random.seed!(2713)
+    # Local generator: the same stream as `Random.seed!(2713)`, without
+    # reseeding the caller's global RNG.
+    rng = Random.Xoshiro(2713)
 
     # Set the starting point to a quasi-uniform distribution
     # of electrons on a unit sphere
-    theta = (2pi) .* rand(np)
-    phi = pi .* rand(np)
+    theta = (2pi) .* rand(rng, np)
+    phi = pi .* rand(rng, np)
 
     model = Model()
     @variable(model, x[i=1:np], start=cos(theta[i])*sin(phi[i]))

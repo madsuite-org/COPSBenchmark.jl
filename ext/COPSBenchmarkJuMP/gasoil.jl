@@ -14,7 +14,7 @@ function COPSBenchmark.gasoil_model(::JuMPBackend, nh)
     # roots of k-th degree Legendre polynomial
     rho = [0.06943184420297, 0.33000947820757, 0.66999052179243, 0.93056815579703]
     # ODE initial conditions
-    bc = [1, 1, 2, 0]
+    bc = [1.0, 0.0]   # AMPL: param bc := 1 1 2 0;  (index-value pairs)
     # times at which observations made
     tau = [0.0, 0.025, 0.05, 0.075, 0.10, 0.125, 0.150, 0.175, 0.20, 0.225, 0.250, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.65, 0.75, 0.85, 0.95]
     # ODEs defined in [0,tf]
@@ -94,7 +94,7 @@ function COPSBenchmark.gasoil_model(::JuMPBackend, nh)
     )
 
     # Boundary
-    @constraint(model, [s=1:ne], v[1, s] == z[1, s]) #TODO
+    @constraint(model, [s=1:ne], v[1, s] == bc[s])
     # Continuity
     @constraint(
         model,

@@ -54,8 +54,10 @@ function PDEDiscretizationDomain(nh, domain::PDERawDomain)
     ]
     # Area of element
     AREA = [(EDGE[e, 1, 1]*EDGE[e, 2, 2] - EDGE[e, 1, 2]*EDGE[e, 2, 1]) / 2.0 for e in 1:ELEMS]
-    US = domain.US # starting point
-    UE = domain.UE # ending point
+    # Copies: `_initial_position!` rescales UE, which must not touch the
+    # domain constants shared by every build.
+    US = copy(domain.US) # starting point
+    UE = copy(domain.UE) # ending point
 
     return PDEDiscretizationDomain(
         NODES, ELEMS, DIMEN, BREAK,

@@ -3,8 +3,8 @@
 
 #  This is problem 19 in the COPS (Version 3) collection of
 #   E. Dolan and J. More
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # This file has been adapted from https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl
 
@@ -15,7 +15,7 @@ function _tetra_model(
     TETS::Vector{Int64},
     Const::Vector{Int64},
 )
-    τ = 0.0
+    τ = COPSBenchmark.tetra_tol(x0, TETS)
     n = length(x0)
     N = round(Int, n / 3)
     E = round(Int, length(TETS) / 4)

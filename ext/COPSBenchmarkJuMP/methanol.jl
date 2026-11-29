@@ -73,7 +73,6 @@ function COPSBenchmark.methanol_model(::JuMPBackend, nh)
     for i in itau[nm]+1:nh, s in 1:ne
         v0[i, s] = z[nm, s]
     end
-    v0 .= 0.001
 
     model = Model()
 

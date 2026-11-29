@@ -3,8 +3,8 @@
 
 #   This is problem 1 in the COPS (Version 3) collection of
 #   E. Dolan and J. More'
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # The public size `n` is halved to get the vertex count, which `polygon_args`
 # does along with the angle start and the diameter pair list -- both
@@ -16,7 +16,7 @@
     c, N = ExaModels.ExaCore(T; backend = backend, nargs = Val(1))
     d = ExaModels.ArgNode1(COPSBenchmark.polygon_data, N)
 
-    ExaModels.@add_var(c, r, N; lvar = 0.0, uvar = 1.0, start = 1.0)
+    ExaModels.@add_var(c, r, N; lvar = 0.0, uvar = 1.0, start = d.r0)
     ExaModels.@add_var(c, θ, N; lvar = 0.0, uvar = T(π), start = d.θ0)
 
     # Objective: maximize area = 0.5 * sum(r[i]*r[i+1]*sin(θ[i+1]-θ[i]))

@@ -43,7 +43,7 @@
     ExaModels.@add_var(core, u_the, nh+1; start=zero_T, lvar = -max_u_the, uvar = max_u_the)
     ExaModels.@add_var(core, u_phi, nh+1; start=zero_T, lvar = -max_u_phi, uvar = max_u_phi)
     # Final time
-    ExaModels.@add_var(core, tf, 1; start = T(1), lvar = zero_T)
+    ExaModels.@add_var(core, tf, 1; start = T(1))
 
     # Expressions (matching JuMP @expressions)
     ExaModels.@add_expr(core, I_the, ((L-rho[i])^3+rho[i]^3)*(sin(phi[i]))^2*third for i=1:nh+1)

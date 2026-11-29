@@ -30,7 +30,7 @@ function COPSBenchmark.rocket_model(::JuMPBackend, nh)
     end)
 
     @expressions(model, begin
-        D[i=0:nh],  D_c*v[i]^2*exp(-h_c*(h[i] - h_0))/h_0
+        D[i=0:nh],  D_c*v[i]^2*exp(-h_c*(h[i] - h_0)/h_0)
         g[i=0:nh],  g_0 * (h_0 / h[i])^2
         dh[i=0:nh], v[i]
         dv[i=0:nh], (T[i] - D[i] - m[i]*g[i]) / m[i]

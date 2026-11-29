@@ -45,7 +45,7 @@
 
     # Dynamics
     ExaModels.@add_con(core, c1, - h[i] + h[i-1] + half * step[1] * (v[i] + v[i-1]) for i=1:nh)
-    ExaModels.@add_con(core, c2, - v[i] + v[i-1] + half * step[1] * ((Th[i] - D_c*v[i]^2*exp(-h_c*(h[i] - h_0))/h_0 - m[i] * g_0 * (h_0 / h[i])^2) / m[i] + (Th[i-1] - D_c*v[i-1]^2*exp(-h_c*(h[i-1] - h_0))/h_0 - m[i-1] * g_0 * (h_0 / h[i-1])^2) / m[i-1]) for i=1:nh)
+    ExaModels.@add_con(core, c2, - v[i] + v[i-1] + half * step[1] * ((Th[i] - D_c*v[i]^2*exp(-h_c*(h[i] - h_0)/h_0) - m[i] * g_0 * (h_0 / h[i])^2) / m[i] + (Th[i-1] - D_c*v[i-1]^2*exp(-h_c*(h[i-1] - h_0)/h_0) - m[i-1] * g_0 * (h_0 / h[i-1])^2) / m[i-1]) for i=1:nh)
     ExaModels.@add_con(core, c3, - m[i] + m[i-1] + half * step[1] * (-Th[i]/c + -Th[i-1]/c) for i=1:nh)
 
     # Boundary ExaModels.constraints

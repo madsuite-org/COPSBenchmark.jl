@@ -20,7 +20,7 @@
     ExaModels.@add_var(core, v, nh, 4; start = d.v0)
     ExaModels.@add_var(core, w, nh, 4; start = 0.0)
     ExaModels.@add_var(core, uc, nh, 4, 4; start = d.uc0)
-    ExaModels.@add_var(core, Duc, nh, 4, 4; start = 0.0)
+    ExaModels.@add_var(core, Duc, nh, 4, 4; start = d.Duc0)
 
     # Constant objective
     ExaModels.@add_obj(core, one(T) for _i in 1:1)
