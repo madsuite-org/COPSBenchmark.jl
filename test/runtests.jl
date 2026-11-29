@@ -313,6 +313,8 @@ end
     end
 end
 
+include("starting_points.jl")
+
 @testset "Precompile preference" begin
     @test COPSBenchmark.PRECOMPILE === load_preference(COPSBenchmark, "precompile", false)
 
