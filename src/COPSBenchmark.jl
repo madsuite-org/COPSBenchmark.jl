@@ -135,7 +135,6 @@ function channel_data(::Val{T}, nh) where {T}
                     bc4_cw[1], bc4_cw[2], bc4_cw[3], bc4_cw[4])]
     return (; v0, uc0, Duc0, con1_itr, con2_itr, cont_itr, coll_itr, bc3_itr, bc4_itr)
 end
-function clnlbeam_model end
 function dirichlet_model end
 function elec_model end
 function elec_recipe end
@@ -503,7 +502,7 @@ end
 function triangle_pacman_model end
 function triangle_turtle_model end
 
-function transition_state_model end
+function _transition_state_model end
 
 include("pde_utils.jl")
 include("precompile.jl")

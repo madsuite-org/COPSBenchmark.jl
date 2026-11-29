@@ -1,5 +1,5 @@
 
-@inline function COPSBenchmark.transition_state_model(::ExaModelsBackend, problem, dom::COPSBenchmark.PDEDiscretizationDomain; T = Float64, backend = nothing, kwargs...)
+@inline function COPSBenchmark._transition_state_model(::ExaModelsBackend, problem, dom::COPSBenchmark.PDEDiscretizationDomain; T = Float64, backend = nothing, kwargs...)
     a, b, c, d, p = problem.a, problem.b, problem.c, problem.d, problem.p
     # Precompute T-typed constants so the kernel expressions stay fp32-clean:
     # the scalar `a` and the integer divisors `/2`, `1/(DIMEN+1)` would
