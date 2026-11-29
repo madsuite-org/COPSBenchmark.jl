@@ -56,6 +56,13 @@ result = ipopt(model; print_level=0)
 | Henon | `henon_model` | `nh` |
 | Lane-Emden | `lane_emden_model` | `nh` |
 
+Size arguments follow the AMPL models of COPS 3.0, with these exceptions:
+
+- `polygon_model(n)` builds the polygon with `nv = div(n, 2)` vertices (`n` is the number of variables).
+- `chain_model(n)` uses `nh = max(2, div(n - 4, 4))` intervals (`n = 4nh + 4` is the number of variables).
+- For `dirichlet_model`, `henon_model` and `lane_emden_model`, `nh` is the number of breakpoints of the path (`BREAK` in the AMPL models).
+- `bearing_model`, `minsurf_model` and `torsion_model` take the interior grid sizes `nx, ny`; the COPS 3.0 report uses `nx = 50`, `ny = 50, 75, 100`.
+
 ## References
 
 - E. D. Dolan and J. J. Moré, "Benchmarking Optimization Software with COPS 3.0," Argonne National Laboratory Technical Report ANL/MCS-273, 2004.
