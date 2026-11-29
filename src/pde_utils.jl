@@ -167,7 +167,7 @@ end
         fill(0.0, dom.NODES),
         fill(3.0, dom.NODES),
     )
-    return transition_state_model(backend, pb, dom; T = T, kwargs...)
+    return _transition_state_model(backend, pb, dom; T = T, kwargs...)
 end
 
 ###############################################################################
@@ -190,7 +190,7 @@ end
         fill(0.0, dom.NODES),
         fill(3.0, dom.NODES),
     )
-    return transition_state_model(backend, pb, dom; T = T, kwargs...)
+    return _transition_state_model(backend, pb, dom; T = T, kwargs...)
 end
 
 ###############################################################################
@@ -213,7 +213,7 @@ end
         fill(0.0, dom.NODES),
         fill(3.0, dom.NODES),
     )
-    return transition_state_model(backend, pb, dom; T = T, kwargs...)
+    return _transition_state_model(backend, pb, dom; T = T, kwargs...)
 end
 
 
