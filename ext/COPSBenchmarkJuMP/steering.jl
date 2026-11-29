@@ -24,7 +24,7 @@ function COPSBenchmark.steering_model(::JuMPBackend, nh)
     model = Model()
 
     @variable(model, u_min <= u[i=1:nh+1] <= u_max, start=0.0)   # control
-    @variable(model, x[i=1:nh+1, j=1:4], start=gen_x0(i, j))     # state
+    @variable(model, x[i=1:nh+1, j=1:4], start=gen_x0(i-1, j))   # state
     @variable(model, tf, start=1.0)                              # final time
 
     @expression(model, h, tf / nh) # step size

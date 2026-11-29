@@ -3,13 +3,13 @@
 
 #  This is problem 18 in the COPS (Version 3) collection of
 #   E. Dolan and J. More
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 include(joinpath(@__DIR__, "..", "..", "data", "triangle.jl"))
 
 @inline function _triangle_model_exa(x0, TRIS::Vector{Int64}, Const::Vector{Int64}; T = Float64, backend = nothing, kwargs...)
-    τ = 0.0
+    τ = T(COPSBenchmark.triangle_tol(x0, TRIS))
     n = length(x0)
     N = Int(div(n, 2))
     E = Int(div(length(TRIS), 3))

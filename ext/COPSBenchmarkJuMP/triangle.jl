@@ -1,16 +1,17 @@
-# Minimize the time taken for a robot arm to travel between two points.
+# Minimize the sum of the inverse weighted mean ratio of the elements in a fixed-boundary
+# triangular mesh by adjusting the locations of the free vertices.
 
 #  This is problem 18 in the COPS (Version 3) collection of
 #   E. Dolan and J. More
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # This file has been adapted from https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl
 
 include(joinpath(@__DIR__, "..", "..", "data", "triangle.jl"))
 
 function _triangle_model(x0, TRIS::Vector{Int64}, Const::Vector{Int64})
-    τ = 0.0
+    τ = COPSBenchmark.triangle_tol(x0, TRIS)
     n = length(x0)
     N = Int(div(n, 2))
     E = Int(div(length(TRIS), 3))

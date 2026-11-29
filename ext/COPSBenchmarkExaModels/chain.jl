@@ -5,8 +5,8 @@
 
 #   This is problem 4 in the COPS (Version 3) collection of
 #   E. Dolan and J. More'
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # The public size `n` is not the discretization: `nh = max(2, div(n-4, 4))` is.
 # `chain_args` does that reduction and builds the four starting curves, which

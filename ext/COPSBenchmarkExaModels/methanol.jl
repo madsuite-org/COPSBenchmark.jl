@@ -5,9 +5,8 @@
 # COPS 3.0 - November 2002
 # COPS 3.1 - March 2004
 
-# `v0` is computed elaborately and then overwritten wholesale with 0.001, so
-# every start in this model is that scalar -- nothing size-dependent survives.
-# Only the measurement table, which depends on the interval length, is data.
+# Same collocation template as gasoil: `h` stays symbolic, the measurement
+# table and the starting values built from it are data.
 @inline function COPSBenchmark.methanol_recipe(
     ::ExaModelsBackend; T = Float64, backend = nothing,
 )
@@ -27,9 +26,9 @@
     h = tf / nh                           # uniform interval length
 
     ExaModels.@add_var(c, theta, np; lvar = zero_T, start = fill(T(1), np))
-    ExaModels.@add_var(c, v, nh, ne; start = T(0.001))
+    ExaModels.@add_var(c, v, nh, ne; start = d.v_start)
     ExaModels.@add_var(c, w, nh, nc, ne; start = zero_T)
-    ExaModels.@add_var(c, uc, nh, nc, ne; start = T(0.001))
+    ExaModels.@add_var(c, uc, nh, nc, ne; start = d.uc_start)
     ExaModels.@add_var(c, Duc, nh, nc, ne; start = zero_T)
 
     ExaModels.@add_obj(c, (v[itau,s] + sum(w[itau,k,s]*(tau-t)^k/(T(factorial(k))*h^(k-1)) for k in 1:nc) - z)^2 for (j,s,itau,tau,z,t) in d.con1_matrix)

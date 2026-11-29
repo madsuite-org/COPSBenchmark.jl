@@ -20,7 +20,7 @@
     tau = T[0.0, 0.025, 0.05, 0.075, 0.10, 0.125, 0.150, 0.175, 0.20, 0.225, 0.250, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.65, 0.75, 0.85, 0.95]
     tf = tau[nm]
     zero_T = T(0)
-    z1 = T[1.0000, 0.0000]
+    bc = T[1, 0]   # AMPL: param bc := 1 1 2 0;  (index-value pairs)
 
     core, nh = ExaModels.ExaCore(T; backend = backend, nargs = Val(1))
     d = ExaModels.ArgNode2(COPSBenchmark.gasoil_data, Val(T), nh)
@@ -54,8 +54,8 @@
     )
 
     # Boundary
-    itr3 = [(s,z1[s]) for s=1:ne]
-    ExaModels.@add_con(core, c3, - v[1, s] + z1s for (s,z1s) in itr3)
+    itr3 = [(s,bc[s]) for s=1:ne]
+    ExaModels.@add_con(core, c3, - v[1, s] + bcs for (s,bcs) in itr3)
     # Continuity
     ExaModels.@add_con(
         core,

@@ -3,16 +3,18 @@
 
 #   This is problem 1 in the COPS (Version 3) collection of
 #   E. Dolan and J. More'
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # This file has been adapted from https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl
 
 function COPSBenchmark.polygon_model(::JuMPBackend, n::Int)
     nlp = Model()
     N = div(n, 2)
-    @variable(nlp, 0 <= r[1:N] <= 1, start = 1)
-    @variable(nlp, 0 <= θ[i = 1:N] <= π, start = i * π / (N - 1) - π / (N - 1))
+    # AMPL start: r[i] = 4i(nv+1-i)/(nv+1)^2 and theta[i] = pi*i/nv for i < nv;
+    # r[nv] and theta[nv] keep the default start 0.
+    @variable(nlp, 0 <= r[i = 1:N] <= 1, start = i < N ? 4 * i * (N + 1 - i) / (N + 1)^2 : 0.0)
+    @variable(nlp, 0 <= θ[i = 1:N] <= π, start = i < N ? π * i / N : 0.0)
 
     # impose an order to the angles
     @constraint(nlp, θ[N] == π)

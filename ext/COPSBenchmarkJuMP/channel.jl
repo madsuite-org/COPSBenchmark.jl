@@ -25,13 +25,16 @@ function COPSBenchmark.channel_model(::JuMPBackend, nh)
         v0[i, 4] = -12.0
     end
 
+    # Duc is a defined variable in AMPL; start it at its value for v0 (w = 0).
+    Duc0 = [sum(v0[i, k]*((rho[j]*h)^(k-s)/factorial(k-s)) for k in s:nd) for i in 1:nh, j in 1:nc, s in 1:nd]
+
     model = Model()
 
     @variable(model, v[i=1:nh, j=1:nd], start=v0[i, j])
     @variable(model, w[i=1:nh, j=1:nc], start=0.0)
 
     @variable(model, uc[i=1:nh, j=1:nc, s=1:nd], start=v0[i, s])
-    @variable(model, Duc[i=1:nh, j=1:nc, s=1:nd], start=0.0)
+    @variable(model, Duc[i=1:nh, j=1:nc, s=1:nd], start=Duc0[i, j, s])
 
     # Constant objective
     @objective(model, Min, 1.0)

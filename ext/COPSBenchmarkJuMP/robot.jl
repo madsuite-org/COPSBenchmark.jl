@@ -21,15 +21,15 @@ function COPSBenchmark.robot_model(::JuMPBackend, nh)
 
     @variables(model, begin
         0 <= rho[k=1:nh+1] <= L,                  (start=rho0)
-        -pi <= the[k=1:nh+1] <= pi,               (start=2*pi/3*(k/nh)^2)
+        -pi <= the[k=1:nh+1] <= pi,               (start=2*pi/3*((k-1)/nh)^2)
         0 <= phi[k=1:nh+1] <= pi,                 (start=phi0)
         rho_dot[k=1:nh+1],                        (start=0.0)
-        the_dot[k=1:nh+1],                        (start=4*pi/3*(k/nh))
+        the_dot[k=1:nh+1],                        (start=4*pi/3*((k-1)/nh))
         phi_dot[k=1:nh+1],                        (start=0.0)
         -max_u_rho <= u_rho[1:nh+1] <= max_u_rho, (start=0.0)
         -max_u_the <= u_the[1:nh+1] <= max_u_the, (start=0.0)
         -max_u_phi <= u_phi[1:nh+1] <= max_u_phi, (start=0.0)
-        tf >= 0.0,                                (start=1.0)
+        tf,                                       (start=1.0)
     end)
 
     @objective(model, Min, tf)

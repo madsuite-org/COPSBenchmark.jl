@@ -5,8 +5,8 @@
 
 #   This is problem 4 in the COPS (Version 3) collection of
 #   E. Dolan and J. More'
-#   see "Benchmarking Optimization Software with COPS"
-#   Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#   see "Benchmarking Optimization Software with COPS 3.0"
+#   Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 
 # This file has been adapted from https://github.com/JuliaSmoothOptimizers/OptimizationProblems.jl
 
@@ -22,20 +22,20 @@ function COPSBenchmark.chain_model(::JuMPBackend, n::Int)
 
     nlp = Model()
 
-    @variable(nlp, u[k = 1:(nh + 1)], start = 4 * abs(b - a) * (k / nh - tmin))
+    @variable(nlp, u[k = 1:(nh + 1)], start = 4 * abs(b - a) * ((k - 1) / nh - tmin))
     @variable(
         nlp,
         x1[k = 1:(nh + 1)],
-        start = 4 * abs(b - a) * k / nh * (1 / 2 * k / nh - tmin) + a
+        start = 4 * abs(b - a) * (k - 1) / nh * (1 / 2 * (k - 1) / nh - tmin) + a
     )
     @variable(
         nlp,
         x2[k = 1:(nh + 1)],
         start =
-            (4 * abs(b - a) * k / nh * (1 / 2 * k / nh - tmin) + a) *
-            (4 * abs(b - a) * (k / nh - tmin))
+            (4 * abs(b - a) * (k - 1) / nh * (1 / 2 * (k - 1) / nh - tmin) + a) *
+            (4 * abs(b - a) * ((k - 1) / nh - tmin))
     )
-    @variable(nlp, x3[k = 1:(nh + 1)], start = 4 * abs(b - a) * (k / nh - tmin))
+    @variable(nlp, x3[k = 1:(nh + 1)], start = 4 * abs(b - a) * ((k - 1) / nh - tmin))
 
     @objective(nlp, Min, x2[nh + 1])
 

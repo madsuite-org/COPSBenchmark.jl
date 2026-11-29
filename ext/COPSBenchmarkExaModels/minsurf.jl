@@ -3,10 +3,10 @@
 #  Find the surface with minimal area, given boundary conditions,
 #  and above an obstacle.
 
-#  This is problem 17=the COPS (Version 3) collection of
+#  This is problem 17 in the COPS (Version 3) collection of
 #  E. Dolan and J. More'
-#  see "Benchmarking Optimization Software with COPS"
-#  Argonne National Labs Technical Report ANL/MCS-246 (2004)
+#  see "Benchmarking Optimization Software with COPS 3.0"
+#  Argonne National Labs Technical Report ANL/MCS-TM-273 (2004)
 #  classification OBR2-AN-V-V
 
 # The spacings and the triangle area stay symbolic.  The surface initialisation

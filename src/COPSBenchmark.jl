@@ -51,11 +51,12 @@ function chain_data(nh)
     a = 1
     b = 3
     tmin = b > a ? 1 / 4 : 3 / 4
-    u0  = [4 * abs(b - a) * (k / nh - tmin) for k in 1:nh+1]
-    x10 = [4 * abs(b - a) * k / nh * (1 / 2 * k / nh - tmin) + a for k in 1:nh+1]
+    # AMPL indexes the grid as k in 0..nh
+    u0  = [4 * abs(b - a) * (k / nh - tmin) for k in 0:nh]
+    x10 = [4 * abs(b - a) * k / nh * (1 / 2 * k / nh - tmin) + a for k in 0:nh]
     x20 = [(4 * abs(b - a) * k / nh * (1 / 2 * k / nh - tmin) + a) *
-           (4 * abs(b - a) * (k / nh - tmin)) for k in 1:nh+1]
-    x30 = [4 * abs(b - a) * (k / nh - tmin) for k in 1:nh+1]
+           (4 * abs(b - a) * (k / nh - tmin)) for k in 0:nh]
+    x30 = [4 * abs(b - a) * (k / nh - tmin) for k in 0:nh]
     return (; u0, x10, x20, x30)
 end
 function channel_model end
@@ -81,6 +82,8 @@ function channel_data(::Val{T}, nh) where {T}
         v0[i, 4] = -12
     end
     uc0 = T[v0[i, s] for i in 1:nh, j in 1:nc, s in 1:nd]
+    # Duc is a defined variable in AMPL; start it at its value for v0 (w = 0).
+    Duc0 = T[sum(v0[i, k]*(rho[j]*h)^(k-s)/factorial(k-s) for k in s:nd) for i in 1:nh, j in 1:nc, s in 1:nd]
 
     # fac[k+1] = k!
     fac = T[factorial(k) for k in 0:nc+nd]
@@ -130,7 +133,7 @@ function channel_data(::Val{T}, nh) where {T}
                     bc3_cw[1], bc3_cw[2], bc3_cw[3], bc3_cw[4])]
     bc4_itr = Tuple{Int,T,T,T,T,T,T,T}[(nh, bc4_cv[1], bc4_cv[2], bc4_cv[3],
                     bc4_cw[1], bc4_cw[2], bc4_cw[3], bc4_cw[4])]
-    return (; v0, uc0, con1_itr, con2_itr, cont_itr, coll_itr, bc3_itr, bc4_itr)
+    return (; v0, uc0, Duc0, con1_itr, con2_itr, cont_itr, coll_itr, bc3_itr, bc4_itr)
 end
 function clnlbeam_model end
 function dirichlet_model end
@@ -141,9 +144,11 @@ function elec_args end
 # every type in the core named, and bakes the seed into a compiled library --
 # which is what a library that instantiates from one integer must do.
 function elec_data(np, seed)
-    Random.seed!(seed)
-    theta = (2pi) .* rand(np)
-    phi = pi .* rand(np)
+    # Local generator: the same stream as `Random.seed!(seed)`, without
+    # reseeding the caller's global RNG.
+    rng = Random.Xoshiro(seed)
+    theta = (2pi) .* rand(rng, np)
+    phi = pi .* rand(rng, np)
     x0 = Float64[cos(theta[i])*sin(phi[i]) for i=1:np]
     y0 = Float64[sin(theta[i])*sin(phi[i]) for i=1:np]
     z0 = Float64[cos(phi[i]) for i=1:np]
@@ -160,7 +165,7 @@ function gasoil_data(::Val{T}, nh) where {T}
     ne = 2
     nm = 21
     rho = T[0.06943184420297, 0.33000947820757, 0.66999052179243, 0.93056815579703]
-    bc = [1, 1, 2, 0]
+    bc = T[1, 0]   # AMPL: param bc := 1 1 2 0;  (index-value pairs)
     tau = T[0.0, 0.025, 0.05, 0.075, 0.10, 0.125, 0.150, 0.175, 0.20, 0.225, 0.250, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.65, 0.75, 0.85, 0.95]
     tf = tau[nm]
     h = tf / T(nh)
@@ -281,6 +286,7 @@ function methanol_args end
 # Derived tables, reached from the recipe through a deferred call so the
 # recipe keeps a single placeholder -- which is all `P_new` carries.
 function methanol_data(::Val{T}, nh) where {T}
+    nc = 3
     ne = 3
     nm = 17
     tau = T[
@@ -312,8 +318,22 @@ function methanol_data(::Val{T}, nh) where {T}
         0.0006, 0.3698, 0.2899,
     ], ne, nm)'
 
+    bc = T[1, 0, 0]
+    v0 = zeros(T, nh, ne)
+    for i in 1:itau[1], s in 1:ne
+        v0[i, s] = bc[s]
+    end
+    for j in 2:nm, i in itau[j-1]+1:itau[j], s in 1:ne
+        v0[i, s] = z[j, s]
+    end
+    for i in itau[nm]+1:nh, s in 1:ne
+        v0[i, s] = z[nm, s]
+    end
+    v_start  = [v0[i, s] for i = 1:nh, s = 1:ne]
+    uc_start = [v0[i, s] for i = 1:nh, j = 1:nc, s = 1:ne]
+
     con1_matrix = Tuple{Int,Int,Int,T,T,T}[(j, s, itau[j], tau[j], z[j,s], t[itau[j]]) for j in 1:nm, s in 1:ne]
-    return (; con1_matrix)
+    return (; v_start, uc_start, con1_matrix)
 end
 function minsurf_model end
 function minsurf_recipe end
@@ -383,9 +403,12 @@ function polygon_args end
 # Derived tables, reached from the recipe through a deferred call so the
 # recipe keeps a single placeholder -- which is all `P_new` carries.
 function polygon_data(N)
-    θ0 = [i * π / (N - 1) - π / (N - 1) for i in 1:N]
+    # AMPL start: r[i] = 4i(nv+1-i)/(nv+1)^2 and theta[i] = pi*i/nv for i < nv;
+    # r[nv] and theta[nv] keep the default start 0.
+    r0 = [i < N ? 4 * i * (N + 1 - i) / (N + 1)^2 : 0.0 for i in 1:N]
+    θ0 = [i < N ? π * i / N : 0.0 for i in 1:N]
     pairs = Tuple{Int,Int}[(i, j) for i in 1:N-1 for j in i+1:N]
-    return (; θ0, pairs)
+    return (; r0, θ0, pairs)
 end
 function robot_model end
 function robot_recipe end
@@ -397,8 +420,9 @@ function robot_data(::Val{T}, nh) where {T}
     inv_nh = T(1) / T(nh)
     two_pi_3 = T(2) * pi_T / T(3)
     four_pi_3 = T(4) * pi_T / T(3)
-    the_start     = [two_pi_3*(T(k)*inv_nh)^2 for k=1:nh+1]
-    the_dot_start = [four_pi_3*(T(k)*inv_nh) for k=1:nh+1]
+    # AMPL indexes the grid as k in 0..nh
+    the_start     = [two_pi_3*(T(k)*inv_nh)^2 for k=0:nh]
+    the_dot_start = [four_pi_3*(T(k)*inv_nh) for k=0:nh]
     return (; the_start, the_dot_start)
 end
 function rocket_model end
@@ -423,10 +447,29 @@ function steering_args end
 function steering_data(::Val{T}, nh) where {T}
     inv_nh = T(1) / T(nh)
     gen_x0(k, i) = i == 2 ? T(5)*T(k)*inv_nh : (i == 3 ? T(45)*T(k)*inv_nh : T(0))
-    x_start = T[gen_x0(i, j) for i = 1:nh+1, j = 1:4]
+    x_start = T[gen_x0(k, j) for k = 0:nh, j = 1:4]  # AMPL grid k in 0..nh
     return (; x_start)
 end
 function tetra_duct12_model end
+# Minimum-volume tolerance of the AMPL model, evaluated at the starting mesh:
+#   let TOL := min(0.1/V, 0.1*min{e in ELEMENTS} area[e]);
+# `x0` holds the coordinates column-wise (x[v + N*i] is coordinate i+1 of
+# vertex v) and `TETS` the element vertices column-wise (TETS[e + E*k]).
+function tetra_tol(x0, TETS)
+    N = div(length(x0), 3)
+    E = div(length(TETS), 4)
+    nxt(i) = mod(i + 1, 3)
+    prv(i) = mod(i - 1, 3)
+    vol(e) = sum(
+        (x0[TETS[e + E] + N*i] - x0[TETS[e] + N*i]) *
+        ((x0[TETS[e + 2E] + N*nxt(i)] - x0[TETS[e] + N*nxt(i)]) *
+         (x0[TETS[e + 3E] + N*prv(i)] - x0[TETS[e] + N*prv(i)]) -
+         (x0[TETS[e + 2E] + N*prv(i)] - x0[TETS[e] + N*prv(i)]) *
+         (x0[TETS[e + 3E] + N*nxt(i)] - x0[TETS[e] + N*nxt(i)])) * sqrt(2)
+        for i in 0:2
+    )
+    return min(0.1 / N, 0.1 * minimum(vol(e) for e in 1:E))
+end
 function tetra_duct15_model end
 function tetra_duct20_model end
 function tetra_foam5_model end
@@ -447,6 +490,16 @@ function torsion_data(::Val{T}, nx, ny) where {T}
     return (; D, D_flat, lcon, ucon)
 end
 function triangle_deer_model end
+# Minimum-area tolerance of the AMPL model, evaluated at the starting mesh:
+#   let TOL := min(0.1/V, 0.1*min{e in ELEMENTS} area[e]);
+# Same column-wise layout as `tetra_tol`.
+function triangle_tol(x0, TRIS)
+    N = div(length(x0), 2)
+    E = div(length(TRIS), 3)
+    area(e) = 2 * ((x0[TRIS[e + E]] - x0[TRIS[e]]) * (x0[TRIS[e + 2E] + N] - x0[TRIS[e] + N]) -
+                   (x0[TRIS[e + 2E]] - x0[TRIS[e]]) * (x0[TRIS[e + E] + N] - x0[TRIS[e] + N])) / sqrt(3)
+    return min(0.1 / N, 0.1 * minimum(area(e) for e in 1:E))
+end
 function triangle_pacman_model end
 function triangle_turtle_model end
 
