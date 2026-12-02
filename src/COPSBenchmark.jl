@@ -504,6 +504,12 @@ function triangle_turtle_model end
 
 function _transition_state_model end
 
+# While set, the ExaModels builders of the PDE (dirichlet, henon, lane_emden) and mesh
+# (tetra_*, triangle_*) problems return their `ExaCore` instead of the model, so that
+# ExaModelsCompiler can compile them as fixed models (the extension
+# COPSBenchmarkExaModelsCompiler sets it). Build time only; not reentrant.
+const _RETURN_CORE = Ref(false)
+
 include("pde_utils.jl")
 include("precompile.jl")
 

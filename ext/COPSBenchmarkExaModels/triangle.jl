@@ -46,7 +46,7 @@ include(joinpath(@__DIR__, "..", "..", "data", "triangle.jl"))
         lcon = τ, ucon = Inf
     )
 
-    return ExaModels.ExaModel(c; kwargs...)
+    return COPSBenchmark._RETURN_CORE[] ? c : ExaModels.ExaModel(c; kwargs...)
 end
 
 COPSBenchmark.triangle_deer_model(::ExaModelsBackend; kwargs...) = _triangle_model_exa(xe_deer, TRIS_deer, Const_deer; kwargs...)
