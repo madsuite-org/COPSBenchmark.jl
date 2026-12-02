@@ -59,7 +59,7 @@ include(joinpath(@__DIR__, "..", "..", "data", "tetra.jl"))
         lcon = τ, ucon = Inf
     )
 
-    return ExaModels.ExaModel(c; kwargs...)
+    return COPSBenchmark._RETURN_CORE[] ? c : ExaModels.ExaModel(c; kwargs...)
 end
 
 COPSBenchmark.tetra_duct12_model(::ExaModelsBackend; kwargs...) = _tetra_model_exa(xe_duct12, TETS_duct12, Const_duct12; kwargs...)

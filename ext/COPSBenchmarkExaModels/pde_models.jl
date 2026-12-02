@@ -125,6 +125,6 @@
         lcon=dom.UE,
         ucon=dom.UE,
     )
-    return ExaModels.ExaModel(core; kwargs...)
+    return COPSBenchmark._RETURN_CORE[] ? core : ExaModels.ExaModel(core; kwargs...)
 end
 
