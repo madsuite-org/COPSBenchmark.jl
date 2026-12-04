@@ -15,7 +15,7 @@ Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [sources]
 # CNLPLib (formerly CNLPModels) is not registered yet.
-CNLPLib = {rev = "master", url = "https://github.com/madsuite-org/CNLPLib.jl"}
+CNLPLib = {url = "https://github.com/madsuite-org/cnlplib", rev = "main", subdir = "interfaces/CNLPLib.jl"}
 
 [compat]
 ExaModels = "0.15"

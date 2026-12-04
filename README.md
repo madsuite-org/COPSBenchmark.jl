@@ -53,7 +53,7 @@ cnlp install cops@nightly    # the latest build of main
 cnlp solve @cops:rocket 400
 ```
 
-From Julia, through [CNLPLib.jl](https://github.com/madsuite-org/CNLPLib.jl):
+From Julia, through [CNLPLib.jl](https://github.com/madsuite-org/cnlplib/tree/main/interfaces/CNLPLib.jl):
 
 ```julia
 using CNLPLib, MadNLP
