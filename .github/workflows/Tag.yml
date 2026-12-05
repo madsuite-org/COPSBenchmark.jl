@@ -1,0 +1,16 @@
+# A push that raises the version in Project.toml is tagged v<version>, and the library
+# workflow publishes that version's release (cnlplib's tag.yml).
+name: Tag
+
+on:
+  push:
+    branches: [main]
+    paths: [Project.toml]
+  workflow_dispatch:
+
+jobs:
+  tag:
+    uses: madsuite-org/cnlplib/.github/workflows/tag.yml@main
+    permissions:
+      contents: write
+      actions: write
