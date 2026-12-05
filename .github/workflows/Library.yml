@@ -9,6 +9,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # the nightly: library.yml skips a commit the nightly was already built from
+  schedule: [{ cron: "0 6 * * *" }]
   workflow_dispatch:
 
 jobs:
@@ -16,5 +18,7 @@ jobs:
     uses: madsuite-org/cnlplib/.github/workflows/library.yml@main
     with:
       name: cops
+      # ExaModelsCompiler from ExaModels.jl main: Windows bundles need #392, in no release yet
+      examodelscompiler-rev: "2bd8054526b39312b7555f323112b311b0e772ac"
     permissions:
       contents: write

@@ -284,7 +284,8 @@ RECIPE_INSTANCES = [
 end
 
 # `compile_all` compiles the package's models into one shared library.  It is
-# expensive, so this stays plain: call it with its defaults, then check that a
+# expensive, so this stays plain: call it with its defaults (as a bundle, the form
+# CNLPLib loads into a Julia process), then check that a
 # model out of the resulting library is the model it should be.  The read-back
 # is at a size the library was not compiled for, since a model that only answers
 # at its compile-time size is not a recipe.
@@ -294,7 +295,7 @@ end
     # the call stays the plain default one without writing into the user's depot.
     dir = mktempdir()
     r = withenv("CNLPMODELS_PATH" => dir) do
-        ExaModelsCompiler.compile_all(COPSBenchmark)
+        ExaModelsCompiler.compile_all(COPSBenchmark; bundle = true)
     end
     @test isfile(r.libpath)
     lib = CNLPLib.load(r.libpath)
